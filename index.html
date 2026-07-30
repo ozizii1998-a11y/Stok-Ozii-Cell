@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stok Ozii Cell - Cek Stok Kuota</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f2f3f5;
+      padding-bottom: 20px;
+    }
+
+    /* Header Navigasi */
+    header {
+      background: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #e5e5e5;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      font-weight: bold;
+      font-size: 18px;
+      color: #0b2e13;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      background-color: #0088ff;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    /* Grid Kartu Produk */
+    .container {
+      padding: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    /* Card Design */
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+      border-top: 3px solid #10b981;
+    }
+
+    .card.empty {
+      border-top-color: #ef4444;
+      background-color: #fdf2f2;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #1f2937;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 10px;
+      text-transform: uppercase;
+    }
+
+    .badge-ready {
+      background-color: #d1fae5;
+      color: #059669;
+    }
+
+    .badge-empty {
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+
+    /* Area List */
+    .area-list {
+      border-top: 1px solid #f3f4f6;
+      padding-top: 8px;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .area-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .area-item .gb {
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .status-empty-text {
+      border-top: 1px solid #fee2e2;
+      padding-top: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #dc2626;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand-logo">OC</div>
+    <span>Stok Ozii Cell</span>
+  </header>
+
+  <!-- Container Kartu -->
+  <div class="container">
+    <div class="grid" id="quotaGrid">
+      <div style="grid-column: 1/-1; text-align: center; padding: 20px; color: #666;">Memuat data stok...</div>
+    </div>
+  </div>
+
+  <script>
+    // PASTE URL WEB APP APPS SCRIPT ANDA DI SINI
+    const scriptURL = "https://script.google.com/macros/s/AKfycbzVTLZ8EOq_1uBeCkhnu-T23vStQKLoLHObD31Hh7zsYanH-QZ4y1H5NDh6XqcRD9381Q/exec";
+
+    async function fetchSheetsData() {
+      try {
+        const response = await fetch(scriptURL);
+        const rows = await response.json();
+        
+        const grid = document.getElementById('quotaGrid');
+        grid.innerHTML = '';
+
+        if (!rows || rows.length <= 1) {
+          grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #888;">Data di Google Sheets masih kosong atau tidak terbaca.</p>';
+          return;
+        }
+
+        // Loop data mulai dari baris ke-2 (Index 1)
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i];
+          
+          if (!row[0] || row[0].toString().trim() === "") continue;
+
+          const nama = row[0].toString().trim();
+          const status = row[1] ? row[1].toString().trim().toUpperCase() : 'HABIS';
+          const area1 = row[2] ? row[2].toString().trim() : '';
+          const area2 = row[3] ? row[3].toString().trim() : '';
+          const area3 = row[4] ? row[4].toString().trim() : '';
+          const area4 = row[5] ? row[5].toString().trim() : '';
+          
+          const isReady = status === 'READY' || status === 'TERSEDIA';
+
+          const card = document.createElement('div');
+          card.className = `card ${isReady ? '' : 'empty'}`;
+
+          let contentHTML = '';
+          if (isReady) {
+            contentHTML = `
+              <div class="area-list">
+                ${area1 ? `<div class="area-item"><span>Area 1</span><span class="gb">${area1}</span></div>` : ''}
+                ${area2 ? `<div class="area-item"><span>Area 2</span><span class="gb">${area2}</span></div>` : ''}
+                ${area3 ? `<div class="area-item"><span>Area 3</span><span class="gb">${area3}</span></div>` : ''}
+                ${area4 ? `<div class="area-item"><span>Area 4</span><span class="gb">${area4}</span></div>` : ''}
+              </div>
+            `;
+          } else {
+            contentHTML = `<div class="status-empty-text">Stok Habis</div>`;
+          }
+
+          card.innerHTML = `
+            <div class="card-header">
+              <span class="card-title">${nama}</span>
+              <span class="badge ${isReady ? 'badge-ready' : 'badge-empty'}">${isReady ? '• READY' : '• HABIS'}</span>
+            </div>
+            ${contentHTML}
+          `;
+
+          grid.appendChild(card);
+        }
+      } catch (error) {
+        console.error("Error:", error);
+        document.getElementById('quotaGrid').innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: red;">Gagal memuat data dari Apps Script.</p>';
+      }
+    }
+
+    fetchSheetsData();
+  </script>
+</body>
+</html>
